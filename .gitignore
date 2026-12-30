@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.ferry/
+*.log
+*.tgz
+.DS_Store
