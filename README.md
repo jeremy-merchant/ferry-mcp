@@ -1,14 +1,53 @@
-# Ferry
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+    <img alt="Ferry" src=".github/assets/hero-light.svg" width="100%">
+  </picture>
+</p>
 
-Ferry lets the AI chat app you already use work on your own computer, with your permission. ChatGPT, Claude or any other app that speaks [MCP](https://modelcontextprotocol.io) can read and change the files of a project, search it, run its tests, use Git and look at a page in a browser.
+<p align="center">
+  <strong>Let the AI chat you already use work on your own computer.</strong><br>
+  It reads, fixes and tests your projects. You approve each app, and can undo each edit.
+</p>
 
-It runs on your computer. There is no account and no server in between, and it needs no API key: the chat app brings the model.
+<p align="center">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-6AB0E2?style=flat-square&labelColor=14233F"></a>
+  <a href="https://modelcontextprotocol.io"><img alt="MCP: server" src="https://img.shields.io/badge/MCP-server-6AB0E2?style=flat-square&labelColor=14233F&logo=modelcontextprotocol&logoColor=white"></a>
+  <a href="https://nodejs.org"><img alt="node: 22.13+" src="https://img.shields.io/badge/node-22.13%2B-6AB0E2?style=flat-square&labelColor=14233F&logo=nodedotjs&logoColor=white"></a>
+  <img alt="runs on: macOS | Linux" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux-6AB0E2?style=flat-square&labelColor=14233F">
+</p>
 
-[한국어](README.ko.md)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-an-app-may-do">Safety</a> ·
+  <a href="#undo">Undo</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
 
-## Start
+<br>
 
-You need [Node.js](https://nodejs.org) 22.13 or later and Git. [ripgrep](https://github.com/BurntSushi/ripgrep) makes searching faster. The browser tools use the Chrome, Edge or Chromium that is installed.
+<p align="center">
+  <img alt="A chat asks Ferry to fix a wrong coupon total. Ferry opens the project, searches it, changes one line of src/cart.js and runs the tests, which pass. Then the chat asks to undo the change, and Ferry puts the line back." src=".github/assets/demo.gif" width="760">
+  <br>
+  <sub>A real session with Codex, shortened. My own uncommitted work in another file stayed as it was.</sub>
+</p>
+
+Ferry is an [MCP](https://modelcontextprotocol.io) server for ChatGPT, Claude, Codex, Cursor and other AI apps. It runs on your computer. There is no account to make, no Ferry server in between, and no API key to pay for: the app brings the model.
+
+## What you can ask
+
+| You say | Ferry lets the AI |
+|---|---|
+| "The coupon total is wrong. Fix it." | search the code, change the file, run your tests |
+| "Does the sign-up page look right?" | open it in a background browser and look at a screenshot |
+| "Try it on a separate branch." | work in a Git worktree of its own |
+| "Commit this and push it." | show what changed, commit and push |
+| "No, undo that." | put back exactly that edit, and nothing else |
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 22.13 or later and Git.
 
 ```sh
 git clone https://github.com/jeremy-merchant/ferry-mcp.git ferry
@@ -18,9 +57,30 @@ npm run build
 npm link        # makes the "ferry" command
 ```
 
-### With an app on this computer
+Then connect the app you use. For an app on this computer, nothing is opened to the network.
 
-Claude Code, Claude Desktop, Cursor and others start Ferry themselves. Nothing is opened to the network.
+<details open>
+<summary><b>Claude Code</b></summary>
+
+```sh
+claude mcp add ferry --scope user -- ferry serve --workspace ~/projects
+```
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+```sh
+codex mcp add ferry -- ferry serve --workspace ~/projects
+```
+
+</details>
+
+<details>
+<summary><b>Claude Desktop, Cursor and others</b></summary>
+
+Add this to the app's MCP settings:
 
 ```json
 {
@@ -30,9 +90,12 @@ Claude Code, Claude Desktop, Cursor and others start Ferry themselves. Nothing i
 }
 ```
 
-### With a chat app on the web
+</details>
 
-ChatGPT and Claude on the web need an address that they can reach. Ferry can open one with [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
+<details>
+<summary><b>ChatGPT and Claude on the web</b></summary>
+
+They need an address that they can reach. Ferry can open one with [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
 
 ```sh
 ferry start --workspace ~/projects --tunnel
@@ -42,26 +105,32 @@ ferry start --workspace ~/projects --tunnel
 2. Add the address that Ferry prints (it ends with `/mcp`) in the chat app. In ChatGPT: **Plugins → + → Add custom MCP server**. In Claude: **Settings → Connectors → Add custom connector**. Which plans may do this is up to the chat app.
 3. The chat app opens Ferry's sign-in page. Check which app asks, and enter the owner token.
 
-The address of `--tunnel` changes at every start. To keep one, use a Cloudflare tunnel of your own: `ferry start --public-hostname ferry.example.com`, with `CLOUDFLARED_TUNNEL_TOKEN` or `CLOUDFLARED_TUNNEL_NAME` set.
+The traffic then passes through Cloudflare. The address of `--tunnel` changes at every start. To keep one, use a Cloudflare tunnel of your own: `ferry start --public-hostname ferry.example.com`, with `CLOUDFLARED_TUNNEL_TOKEN` or `CLOUDFLARED_TUNNEL_NAME` set.
+
+</details>
+
+> [!TIP]
+> [ripgrep](https://github.com/BurntSushi/ripgrep) makes searching faster. The browser tools use the Chrome, Edge or Chromium that is installed. `ferry doctor` shows what Ferry found.
 
 ## What an app may do
 
-An app sees nothing before you approve it. Then the AI selects one project, and says how much it needs:
+An app on the web sees nothing before you approve it. Then the AI selects one project, and says how much it needs:
 
-| | read and search | run the project's tests | change files, commit, push |
-|---|---|---|---|
-| `read-only` | yes | | |
-| `tests-only` | yes | yes | |
-| `full-write` | yes | yes | yes |
+| Level | read and search | run the project's tests | change files, commit, push |
+|---|:---:|:---:|:---:|
+| `read-only` | ✅ | | |
+| `tests-only` | ✅ | ✅ | |
+| `full-write` | ✅ | ✅ | ✅ |
 
 This ends after 30 minutes, and the AI has to select the project again. The AI chooses the level itself, so an approval means that you trust the app with the projects in your workspace folder. Beyond that:
 
-- Files outside the project, and files that usually hold secrets such as `.env` and private keys, are refused.
-- Text that looks like a password or key is masked in answers.
-- Shell commands that use the network or destroy something are refused.
-- The browser is Ferry's own, with an empty profile. It knows none of your sign-ins.
+- **Other files:** files outside the project, and files that usually hold secrets such as `.env` and private keys, are refused.
+- **Secrets:** text that looks like a password or key is masked in answers.
+- **Commands:** shell commands that use the network or destroy something are refused.
+- **Browser:** it is Ferry's own, with an empty profile. It knows none of your sign-ins.
 
-These limits stop accidents. They are not a sandbox: a program that the AI writes and then runs as a "test" can do what you can do. Read [SECURITY.md](SECURITY.md) before you open Ferry to the web.
+> [!WARNING]
+> These limits stop accidents. They are not a sandbox: a program that the AI writes and then runs as a "test" can do what you can do. Read [SECURITY.md](SECURITY.md) before you open Ferry to the web.
 
 **Trusted mode.** With `--trusted` every app you approve has the same freedom as you: any file, any command, no masking of files it reads. It is meant for a computer or virtual machine that you keep for this.
 
@@ -73,9 +142,9 @@ Every change an AI makes to a file can be undone, and exactly that change: `chan
 
 ## Commands
 
-| | |
+| Command | What it does |
 |---|---|
-| `ferry start` | run Ferry for a chat app |
+| `ferry start` | run Ferry for a chat app on the web |
 | `ferry serve` | run the MCP server alone, on stdio or with `--http` |
 | `ferry owner-token --new` | make a new owner token. Every app has to be approved again |
 | `ferry doctor` | show what is installed and configured |
@@ -83,7 +152,10 @@ Every change an AI makes to a file can be undone, and exactly that change: `chan
 
 ## Settings
 
-| Variable | |
+<details>
+<summary>Environment variables</summary>
+
+| Variable | What it sets |
 |---|---|
 | `FERRY_WORKSPACE` | the folder with your projects |
 | `FERRY_STATE_DIR` | where Ferry keeps its data (`~/.local/share/ferry-mcp`) |
@@ -93,8 +165,20 @@ Every change an AI makes to a file can be undone, and exactly that change: `chan
 | `FERRY_CHROME_EXECUTABLE` | the browser to use |
 | `FERRY_CHROME_NO_SANDBOX=1` | start the browser without its sandbox, which containers often need |
 
+</details>
+
 ## State of the project
 
-This is an early version. It is tested on macOS and on Debian Linux. There is code for Windows, but this version has not been tried there yet. See [CONTRIBUTING.md](CONTRIBUTING.md) if you want to help.
+This is an early version.
+
+| Where | How far it is |
+|---|---|
+| macOS, Debian Linux | ✅ tested |
+| Codex | ✅ did the work in the demo above |
+| Claude Code | ✅ connects and sees all tools |
+| ChatGPT and Claude on the web | 🚧 sign-in is tested, but not yet with the real apps through a tunnel |
+| Windows | 🚧 there is code for it, but nobody has tried this version yet |
+
+If you try one of the last two, please [tell us how it went](https://github.com/jeremy-merchant/ferry-mcp/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says how to help with the code.
 
 [MIT](LICENSE)
