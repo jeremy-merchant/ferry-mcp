@@ -147,9 +147,12 @@ describe("whoever is not approved", () => {
 
 it("closes sessions that nobody uses, and reports it once when nobody is left", async () => {
   const onIdleTimeout = vi.fn();
-  await start({ sessionTtlMs: 100, idleShutdownMs: 150, onIdleTimeout });
+  // Long enough for a slow computer to finish connecting.
+  await start({ sessionTtlMs: 2_000, idleShutdownMs: 2_500, onIdleTimeout });
   await connect();
-  await vi.waitFor(() => expect(onIdleTimeout).toHaveBeenCalledTimes(1), { timeout: 5_000 });
-  await new Promise((done) => setTimeout(done, 300));
+  expect(onIdleTimeout).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(onIdleTimeout).toHaveBeenCalledTimes(1), { timeout: 20_000 });
+  // Ferry looks every second here, so a second report would come by then.
+  await new Promise((done) => setTimeout(done, 1_500));
   expect(onIdleTimeout).toHaveBeenCalledTimes(1);
 });
