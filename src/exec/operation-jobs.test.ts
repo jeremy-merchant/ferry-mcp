@@ -144,7 +144,7 @@ describe("durable operation jobs", () => {
       idempotencyKey: "long-wait-once",
     });
     expect(started.job.status).toBe("running");
-    expect(Date.now() - startedAt).toBeLessThan(1_000);
+    expect(Date.now() - startedAt).toBeLessThan(process.platform === "win32" ? 5_000 : 1_000);
     await expect(jobs.cancel({ ctx, projectId: "project", projectRoot: root, lease, operationId: started.job.operationId }))
       .resolves.toMatchObject({ status: "cancelled" });
   });
@@ -245,7 +245,10 @@ describe("durable operation jobs", () => {
     const jobs = new DurableOperationJobs(stateDir);
     const quick = await jobs.startTrustedShell({
       ctx, projectId: "project", projectRoot: root, lease, idempotencyKey: "shell-quick",
-      shellCommand: "echo shell-${HOME:+home}-$(basename \"$PWD\")", cwd: path.join(root, "state"),
+      shellCommand: process.platform === "win32"
+        ? "if defined USERPROFILE for %I in (.) do @echo shell-home-%~nxI"
+        : "echo shell-${HOME:+home}-$(basename \"$PWD\")",
+      cwd: path.join(root, "state"),
     });
     const done = await jobs.collect({ ctx, projectId: "project", projectRoot: root, lease, operationId: quick.job.operationId, timeoutMs: 5_000 });
     expect(done.job).toMatchObject({ status: "succeeded", exitCode: 0, commandId: "local_shell" });
@@ -253,7 +256,7 @@ describe("durable operation jobs", () => {
 
     const slow = await jobs.startTrustedShell({
       ctx, projectId: "project", projectRoot: root, lease, idempotencyKey: "shell-slow",
-      shellCommand: "sleep 30", cwd: root,
+      shellCommand: process.platform === "win32" ? "ping -n 30 127.0.0.1" : "sleep 30", cwd: root,
     });
     const waited = await jobs.collect({ ctx, projectId: "project", projectRoot: root, lease, operationId: slow.job.operationId, timeoutMs: 300 });
     expect(waited.job.status).toBe("running");

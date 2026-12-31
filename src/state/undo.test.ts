@@ -49,13 +49,19 @@ describe("undoing what an AI changed", () => {
   });
 
   it("lists the changes of this project, newest first", async () => {
+    // The way to a project can lead over a link, as /tmp does on a Mac.
+    const link = path.join(path.dirname(workspace.projectRoot), "link");
+    await fs.mkdir(path.join(workspace.projectRoot, "sub"));
+    await fs.symlink(workspace.projectRoot, link, "junction");
+    workspace.projectRoot = link;
     const first = await call("file_create", { path: "one.txt", content: "1" });
-    const second = await patch("*** Add File: two.txt", "+2");
+    const second = await patch("*** Add File: sub/two.txt", "+2");
     const { structuredContent } = await call("change_list");
     expect(structuredContent?.changes).toMatchObject([
-      { changeId: second.structuredContent?.changeId, files: ["two.txt"] },
+      { changeId: second.structuredContent?.changeId, files: ["sub/two.txt"] },
       { changeId: first.structuredContent?.changeId, files: ["one.txt"] },
     ]);
+    expect((await undo(second)).structuredContent?.files).toEqual(["sub/two.txt"]);
   });
 
   it("needs permission to write, and an id of this project", async () => {

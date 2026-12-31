@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
+import { Resolver } from "node:dns/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -164,20 +165,38 @@ function isFree(port: number): Promise<boolean> {
   });
 }
 
-/** Says the address only once the runtime answers. A slow first start on a new PC is waited for, not given up on. */
-async function announce(local: string, publicUrl: string, temporary: boolean, print: Print): Promise<void> {
+/**
+ * Says the address once the runtime answers, and that it works once it can be reached. Neither is given up on: a first
+ * start on a new PC is slow, and Cloudflare can need many minutes until a new address of its own is known everywhere.
+ */
+export async function announce(local: string, publicUrl: string, temporary: boolean, print: Print, patienceMs = PUBLIC_WAIT_MS): Promise<void> {
   while (!(await answers(local))) await pause(500);
-  print("[ferry] connector URL ready:");
+  print("[ferry] address for the chat app:");
   print("   " + publicUrl + "/mcp");
   if (publicUrl !== local) {
-    let reached = false;
-    for (const until = Date.now() + PUBLIC_WAIT_MS; !reached && Date.now() < until; await pause(1_000)) reached = await answers(publicUrl);
-    print(reached
-      ? "[ferry] public health verified"
-      : "[ferry] warning: the public address does not answer yet. It can take a few minutes; Ferry keeps running.");
+    print("[ferry] waiting until the address can be reached...");
+    let warnAt = Date.now() + patienceMs;
+    while (!(await isPublished(new URL(publicUrl).hostname)) || !(await answers(publicUrl))) {
+      if (Date.now() >= warnAt) {
+        print("[ferry] not yet. " + (temporary ? "A new Cloudflare address can take 10 minutes or more." : "Check that your tunnel leads to " + local + ".") + " Ferry keeps trying and tells you here.");
+        warnAt = Infinity;
+      }
+      await pause(Math.min(patienceMs, 3_000));
+    }
   }
   print("[ferry] Ferry is ready. Add the address above in the chat app and approve it with your owner token.");
   if (temporary) print("[ferry] This address changes at every start. Set FERRY_PUBLIC_HOSTNAME and your own Cloudflare tunnel to keep one.");
+}
+
+/**
+ * Whether Cloudflare's own DNS knows a new address yet. If this computer's DNS were asked too early, it would remember
+ * for minutes that there is no such address, and the owner's browser could not open the sign-in page.
+ */
+async function isPublished(hostname: string): Promise<boolean> {
+  if (!hostname.endsWith(".trycloudflare.com")) return true;
+  const cloudflare = new Resolver({ timeout: 3_000, tries: 1 });
+  cloudflare.setServers(["1.1.1.1", "1.0.0.1"]);
+  return cloudflare.resolve4(hostname).then(() => true, (error: NodeJS.ErrnoException) => error.code !== "ENOTFOUND");
 }
 
 async function answers(base: string): Promise<boolean> {

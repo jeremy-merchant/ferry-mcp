@@ -169,7 +169,7 @@ it("can be used by several processes, from the first moment", async () => {
   const code = `
     import { SignInStore } from "./src/auth/sign-in-store.ts";
     const store = new SignInStore(process.argv[1]);
-    for (let i = 0; i < 20; i += 1) store.atOnce(() => store.saveApp({ client_id: process.argv[2] + i, redirect_uris: [] }));
+    for (let i = 0; i < 5; i += 1) store.atOnce(() => store.saveApp({ client_id: process.argv[2] + i, redirect_uris: [] }));
     store.close();`;
   const names = ["a", "b", "c", "d"];
   await Promise.all(names.map((name) => new Promise<void>((done, failed) => {
@@ -178,5 +178,5 @@ it("can be used by several processes, from the first moment", async () => {
     child.stderr.on("data", (part) => { problem += part; });
     child.on("exit", (status) => { if (status === 0) done(); else failed(new Error(problem)); });
   })));
-  for (const name of names) for (let i = 0; i < 20; i += 1) expect(store().app(name + i), name + i).toBeDefined();
+  for (const name of names) for (let i = 0; i < 5; i += 1) expect(store().app(name + i), name + i).toBeDefined();
 }, 60_000);

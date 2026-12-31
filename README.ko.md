@@ -16,7 +16,7 @@
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-6AB0E2?style=flat-square&labelColor=14233F"></a>
   <a href="https://modelcontextprotocol.io"><img alt="MCP: server" src="https://img.shields.io/badge/MCP-server-6AB0E2?style=flat-square&labelColor=14233F&logo=modelcontextprotocol&logoColor=white"></a>
   <a href="https://nodejs.org"><img alt="node: 22.13+" src="https://img.shields.io/badge/node-22.13%2B-6AB0E2?style=flat-square&labelColor=14233F&logo=nodedotjs&logoColor=white"></a>
-  <img alt="runs on: macOS | Linux" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux-6AB0E2?style=flat-square&labelColor=14233F">
+  <img alt="runs on: macOS | Linux | Windows" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux%20%7C%20Windows-6AB0E2?style=flat-square&labelColor=14233F">
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 <br>
 
 <p align="center">
-  <img alt="채팅에서 쿠폰 금액이 틀린다고 하자 Ferry가 프로젝트를 열고, 코드를 찾고, src/cart.js 한 줄을 고치고, 테스트를 돌려 통과합니다. 이어서 되돌려 달라고 하자 그 줄을 원래대로 돌려놓습니다." src=".github/assets/demo.gif" width="760">
+  <img alt="채팅에서 쿠폰 금액이 틀린다고 하자 Ferry가 프로젝트를 열고, 테스트를 돌려 보고, src/cart.js 한 줄을 고치고, 테스트를 다시 돌려 통과합니다. 이어서 되돌려 달라고 하자 그 줄을 원래대로 돌려놓습니다." src=".github/assets/demo-ko.gif" width="760">
   <br>
   <sub>Codex와 실제로 한 작업을 줄인 것입니다. 다른 파일에 커밋하지 않고 둔 제 작업은 그대로 남았습니다.</sub>
 </p>
@@ -108,7 +108,7 @@ ferry start --workspace ~/projects --tunnel
 2. Ferry가 알려 준 주소(`/mcp`로 끝납니다)를 채팅 앱에 넣으세요. ChatGPT는 **Plugins → + → Add custom MCP server**, Claude는 **Settings → Connectors → Add custom connector**입니다. 어떤 요금제에서 되는지는 채팅 앱이 정합니다.
 3. 채팅 앱이 Ferry 로그인 화면을 엽니다. 어떤 앱이 요청했는지 확인하고 소유자 토큰을 넣으세요.
 
-이때 오가는 내용은 Cloudflare를 거칩니다. `--tunnel`로 만든 주소는 켤 때마다 바뀝니다. 같은 주소를 계속 쓰려면 내 Cloudflare 터널을 쓰세요. `CLOUDFLARED_TUNNEL_TOKEN`이나 `CLOUDFLARED_TUNNEL_NAME`을 설정하고 `ferry start --public-hostname ferry.example.com`으로 켭니다.
+새 주소는 열리기까지 10분 넘게 걸릴 때도 있습니다. 열리면 Ferry가 알려 줍니다. 이때 오가는 내용은 Cloudflare를 거칩니다. `--tunnel`로 만든 주소는 켤 때마다 바뀝니다. 같은 주소를 계속 쓰려면 내 Cloudflare 터널을 쓰세요. `CLOUDFLARED_TUNNEL_TOKEN`이나 `CLOUDFLARED_TUNNEL_NAME`을 설정하고 `ferry start --public-hostname ferry.example.com`으로 켭니다.
 
 </details>
 
@@ -176,12 +176,13 @@ AI가 파일을 바꾼 일은 하나하나 되돌릴 수 있습니다. `change_u
 
 | 어디서 | 어디까지 됐나 |
 |---|---|
-| macOS, 데비안 리눅스 | ✅ 시험했습니다 |
+| macOS, 리눅스 | ✅ 시험했습니다 |
+| 윈도우 | ✅ 윈도우 서버에서 테스트를 모두 통과했습니다. 실제 PC에서는 아직 써 보지 못했습니다 |
 | Codex | ✅ 위 데모의 작업을 해냈습니다 |
 | Claude Code | ✅ 연결되고 도구가 모두 보입니다 |
-| 웹의 ChatGPT, Claude | 🚧 로그인은 시험했지만, 터널로 실제 앱을 연결해 보지는 못했습니다 |
-| 윈도우 | 🚧 코드는 있지만 이 버전으로는 아직 돌려 보지 못했습니다 |
+| 인터넷을 거친 연결 | ✅ 공식 MCP 클라이언트로 Cloudflare 터널을 거쳐 로그인하고 작업했습니다 |
+| 웹의 ChatGPT, Claude | 🚧 같은 방식이라 될 것으로 보지만, 이 버전으로는 아직 연결해 보지 못했습니다 |
 
-마지막 두 가지를 해 보셨다면 [어땠는지 알려 주세요](https://github.com/jeremy-merchant/ferry-mcp/issues). 코드로 돕고 싶다면 [CONTRIBUTING.md](CONTRIBUTING.md)를 봐 주세요.
+윈도우나 웹 채팅에서 써 보셨다면 [어땠는지 알려 주세요](https://github.com/jeremy-merchant/ferry-mcp/issues). 코드로 돕고 싶다면 [CONTRIBUTING.md](CONTRIBUTING.md)를 봐 주세요.
 
 [MIT](LICENSE)

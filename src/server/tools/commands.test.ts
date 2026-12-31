@@ -66,7 +66,7 @@ describe("running programs", () => {
   });
 
   it("reports how a shell command ended", async () => {
-    const answer = await call("tests-only", "local_shell_run", { command: `echo ${SECRET}; exit 4` });
+    const answer = await call("tests-only", "local_shell_run", { command: `echo ${SECRET}${process.platform === "win32" ? "&" : ";"} exit 4` });
     expect(answer).toMatchObject({ structuredContent: { transportSuccess: true, executionSuccess: false, commandSuccess: false, commandExitCode: 4, cwd: "." } });
     expect(JSON.stringify([answer, processes()])).not.toContain(SECRET);
   });

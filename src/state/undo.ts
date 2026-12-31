@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type FileChange, writeChanges } from "../code/patch.js";
 import { DomainError, ErrorCode } from "../types.js";
+import { projectPath } from "../util/project-path.js";
 
 /**
  * Undo for the files an AI changed. Before each change Ferry keeps what the touched files held, and only those files.
@@ -60,12 +61,19 @@ export async function saveChange(stateDir: string, projectRoot: string, reason: 
   return saved.changeId;
 }
 
+/** Names files as the project does. The saved ones are without links, but the way to the project can have some. */
+async function namesIn(projectRoot: string): Promise<(saved: { file: string }) => string> {
+  const root = await realpath(projectRoot);
+  return ({ file }) => projectPath(root, file);
+}
+
 /** Newest first. */
 export async function listChanges(stateDir: string, projectRoot: string): Promise<ChangeSummary[]> {
   const names = (await readdir(changesFolder(stateDir, projectRoot)).catch(() => [])).filter((name) => name.endsWith(".json")).sort().reverse();
   const found = await Promise.all(names.map((name) => readChange(stateDir, projectRoot, name.slice(0, -".json".length)).catch(() => undefined)));
+  const nameOf = await namesIn(projectRoot);
   return found.flatMap((change) => change
-    ? [{ changeId: change.changeId, createdAt: change.createdAt, reason: change.reason, files: change.files.map(({ file }) => path.relative(projectRoot, file) || file) }]
+    ? [{ changeId: change.changeId, createdAt: change.createdAt, reason: change.reason, files: change.files.map(nameOf) }]
     : []);
 }
 
@@ -79,16 +87,17 @@ const notFound = (changeId: string) => new DomainError(ErrorCode.CHANGE_NOT_FOUN
 /** Puts back what the change replaced. The undo is saved as a change too, so it can be undone. */
 export async function undoChange(stateDir: string, projectRoot: string, changeId: string): Promise<{ undoneBy: string; files: string[] }> {
   const { files, reason } = await readChange(stateDir, projectRoot, changeId);
+  const nameOf = await namesIn(projectRoot);
   const changes = await Promise.all(files.map(async ({ file, before, mode, after }): Promise<FileChange> => {
     const now = await readFile(file).catch((error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return null;
       throw error;
     });
     if ((now === null ? null : sha256(now)) !== after) {
-      throw new DomainError(ErrorCode.HASH_MISMATCH, "This file was changed again since, so nothing was undone: " + path.relative(projectRoot, file), { path: file });
+      throw new DomainError(ErrorCode.HASH_MISMATCH, "This file was changed again since, so nothing was undone: " + nameOf({ file }), { path: file });
     }
     return { file, before: now, after: before === null ? null : Buffer.from(before, "base64"), mode };
   }));
   await writeChanges(changes);
-  return { undoneBy: await saveChange(stateDir, projectRoot, "undo of: " + reason, changes), files: files.map(({ file }) => path.relative(projectRoot, file) || file) };
+  return { undoneBy: await saveChange(stateDir, projectRoot, "undo of: " + reason, changes), files: files.map(nameOf) };
 }

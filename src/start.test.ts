@@ -1,9 +1,11 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { announce } from "./start.js";
 import { VERSION } from "./version.js";
 
 const undo: Array<() => void> = [];
@@ -56,7 +58,7 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-const READY = /\[ferry\] connector URL ready:\n {3}(\S+)\/mcp/u;
+const READY = /\[ferry\] address for the chat app:\n {3}(\S+)\/mcp/u;
 
 describe("ferry start", () => {
   it("makes an owner token once, and runs beside a busy port", async () => {
@@ -93,6 +95,21 @@ describe("ferry start", () => {
 });
 
 describe("the other commands", () => {
+  it("start says when the public address works, however long that takes", async () => {
+    const [local, publicPort] = [createHttpServer((_request, response) => response.end("ok")), await freePort()];
+    await new Promise<void>((done) => local.listen(0, "127.0.0.1", done));
+    undo.push(() => local.close());
+    const lines: string[] = [];
+    const done = announce("http://127.0.0.1:" + (local.address() as { port: number }).port, "http://127.0.0.1:" + publicPort, true, (line) => lines.push(line), 100);
+    await new Promise((later) => setTimeout(later, 600));
+    expect(lines.filter((line) => line.includes("10 minutes"))).toHaveLength(1);
+    expect(lines.join()).not.toContain("Ferry is ready");
+    const reachable = createHttpServer((_request, response) => response.end("ok")).listen(publicPort, "127.0.0.1");
+    undo.push(() => reachable.close());
+    await done;
+    expect(lines.join()).toContain("Ferry is ready");
+  });
+
   it("say what they did", async () => {
     const run = async (...args: string[]) => {
       const command = ferry(args);

@@ -229,7 +229,9 @@ describe("running a shell command", () => {
       await fs.mkdir(path.join(outside, "delete-me"));
       const result = await runLocalShell(
         root,
-        "cat .env; printf '%s\\n' \"$FERRY_TEST_VISIBLE_SECRET\"; rm -rf delete-me",
+        process.platform === "win32"
+          ? "type .env & echo %FERRY_TEST_VISIBLE_SECRET%& rmdir /s /q delete-me"
+          : "cat .env; printf '%s\\n' \"$FERRY_TEST_VISIBLE_SECRET\"; rm -rf delete-me",
         outside,
         10,
         { unrestricted: true },

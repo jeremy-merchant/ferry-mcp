@@ -16,7 +16,7 @@
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-6AB0E2?style=flat-square&labelColor=14233F"></a>
   <a href="https://modelcontextprotocol.io"><img alt="MCP: server" src="https://img.shields.io/badge/MCP-server-6AB0E2?style=flat-square&labelColor=14233F&logo=modelcontextprotocol&logoColor=white"></a>
   <a href="https://nodejs.org"><img alt="node: 22.13+" src="https://img.shields.io/badge/node-22.13%2B-6AB0E2?style=flat-square&labelColor=14233F&logo=nodedotjs&logoColor=white"></a>
-  <img alt="runs on: macOS | Linux" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux-6AB0E2?style=flat-square&labelColor=14233F">
+  <img alt="runs on: macOS | Linux | Windows" src="https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux%20%7C%20Windows-6AB0E2?style=flat-square&labelColor=14233F">
 </p>
 
 <p align="center">
@@ -108,7 +108,7 @@ ferry start --workspace ~/projects --tunnel
 2. Add the address that Ferry prints (it ends with `/mcp`) in the chat app. In ChatGPT: **Plugins → + → Add custom MCP server**. In Claude: **Settings → Connectors → Add custom connector**. Which plans may do this is up to the chat app.
 3. The chat app opens Ferry's sign-in page. Check which app asks, and enter the owner token.
 
-The traffic then passes through Cloudflare. The address of `--tunnel` changes at every start. To keep one, use a Cloudflare tunnel of your own: `ferry start --public-hostname ferry.example.com`, with `CLOUDFLARED_TUNNEL_TOKEN` or `CLOUDFLARED_TUNNEL_NAME` set.
+It can take 10 minutes or more until a new address works; Ferry says when it does. The traffic then passes through Cloudflare. The address of `--tunnel` changes at every start. To keep one, use a Cloudflare tunnel of your own: `ferry start --public-hostname ferry.example.com`, with `CLOUDFLARED_TUNNEL_TOKEN` or `CLOUDFLARED_TUNNEL_NAME` set.
 
 </details>
 
@@ -191,12 +191,13 @@ This is an early version.
 
 | Where | How far it is |
 |---|---|
-| macOS, Debian Linux | ✅ tested |
+| macOS, Linux | ✅ tested |
+| Windows | ✅ all tests pass on a Windows server, but nobody has used it on a real PC yet |
 | Codex | ✅ did the work in the demo above |
 | Claude Code | ✅ connects and sees all tools |
-| ChatGPT and Claude on the web | 🚧 sign-in is tested, but not yet with the real apps through a tunnel |
-| Windows | 🚧 there is code for it, but nobody has tried this version yet |
+| Over the internet | ✅ signed in and worked through a Cloudflare tunnel, with the official MCP client |
+| ChatGPT and Claude on the web | 🚧 should work the same way, but this version has not been tried with them yet |
 
-If you try one of the last two, please [tell us how it went](https://github.com/jeremy-merchant/ferry-mcp/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says how to help with the code.
+If you try it on Windows or with a chat on the web, please [tell us how it went](https://github.com/jeremy-merchant/ferry-mcp/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says how to help with the code.
 
 [MIT](LICENSE)

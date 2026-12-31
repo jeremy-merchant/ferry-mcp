@@ -601,9 +601,14 @@ export class DurableOperationJobs {
     const closed = await peekTerminalSupervisor(this.stateDir, { op: "close", terminalId: job.terminalId });
     if (!closed) {
       await killProcessTree(job.pid);
-      const afterKill = await peekTerminalSupervisor(this.stateDir, { op: "read", terminalId: job.terminalId }) as TerminalView | undefined;
-      const alive = processIsAlive(job.pid);
-      if (afterKill?.status === "running" || alive === true || (alive === undefined && !afterKill)) {
+      // The end of a killed program is noticed a little later, on Windows more than elsewhere.
+      let ended = false;
+      for (const until = Date.now() + 3_000; !ended && Date.now() < until; await new Promise((done) => setTimeout(done, 100))) {
+        const afterKill = await peekTerminalSupervisor(this.stateDir, { op: "read", terminalId: job.terminalId }) as TerminalView | undefined;
+        const alive = processIsAlive(job.pid);
+        ended = afterKill?.status !== "running" && alive !== true && (alive === false || afterKill !== undefined);
+      }
+      if (!ended) {
         const uncertain = { ...job, status: "uncertain" as const, finishedAt: Date.now(), updatedAt: Date.now(), resultUncertain: true };
         this.save(uncertain, "failed", { reason: "cancel-unverified", processTreeCleanup: true, resultUncertain: true });
         return publicJob(uncertain);

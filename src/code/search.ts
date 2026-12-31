@@ -3,6 +3,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { DomainError, ErrorCode } from "../types.js";
+import { projectPath } from "../util/project-path.js";
 
 const HARD_MAX_RESULTS = 200;
 /** Generated or vendored trees that drown out the project's own code. */
@@ -202,7 +203,7 @@ function streamRipgrep(args: string[], root: string, cap: number, timeoutMs: num
         const obj = JSON.parse(line) as { type?: string; data?: RgMatchData };
         if (obj.type !== "match" || !obj.data) return;
         matches.push({
-          path: path.relative(root, path.resolve(root, obj.data.path.text)),
+          path: projectPath(root, path.resolve(root, obj.data.path.text)),
           line: obj.data.line_number,
           snippet: obj.data.lines.text.replace(/\r?\n$/, ""),
         });
@@ -249,7 +250,7 @@ async function jsFallbackSearch(
     if (!content.includes(query) || content.includes("\0")) continue;
     for (const [index, line] of content.split("\n").entries()) {
       if (!line.includes(query)) continue;
-      matches.push({ path: path.relative(root, file), line: index + 1, snippet: line.trim().slice(0, 400) });
+      matches.push({ path: projectPath(root, file), line: index + 1, snippet: line.trim().slice(0, 400) });
       if (matches.length === cap) return matches;
     }
   }
