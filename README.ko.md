@@ -185,4 +185,4 @@ AI가 파일을 바꾼 일은 하나하나 되돌릴 수 있습니다. `change_u
 
 윈도우나 웹 채팅에서 써 보셨다면 [어땠는지 알려 주세요](https://github.com/jeremy-merchant/ferry-mcp/issues). 코드로 돕고 싶다면 [CONTRIBUTING.md](CONTRIBUTING.md)를 봐 주세요.
 
-[MIT](LICENSE)
+[MIT](LICENSE) · [Glama의 Ferry](https://glama.ai/mcp/servers/jeremy-merchant/ferry-mcp)

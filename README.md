@@ -200,4 +200,4 @@ This is an early version.
 
 If you try it on Windows or with a chat on the web, please [tell us how it went](https://github.com/jeremy-merchant/ferry-mcp/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says how to help with the code.
 
-[MIT](LICENSE)
+[MIT](LICENSE) · [Ferry on Glama](https://glama.ai/mcp/servers/jeremy-merchant/ferry-mcp)
