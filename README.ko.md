@@ -1,8 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-    <img alt="Ferry" src=".github/assets/hero-light.svg" width="100%">
-  </picture>
+  <a href="https://ferry.pygmalion.page/?lang=ko">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+      <img alt="Ferry" src=".github/assets/hero-light.svg" width="100%">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -22,6 +24,7 @@
   <a href="#앱이-할-수-있는-일">안전</a> ·
   <a href="#되돌리기">되돌리기</a> ·
   <a href="#명령">명령</a> ·
+  <a href="https://ferry.pygmalion.page/?lang=ko">Ferry 앱</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -111,6 +114,21 @@ ferry start --workspace ~/projects --tunnel
 
 > [!TIP]
 > [ripgrep](https://github.com/BurntSushi/ripgrep)이 있으면 검색이 빨라집니다. 브라우저 기능은 이미 깔려 있는 Chrome, Edge, Chromium을 씁니다. Ferry가 무엇을 찾았는지는 `ferry doctor`로 볼 수 있습니다.
+
+## Ferry 앱
+
+직접 빌드하거나 터널을 켜 두기 번거롭다면, 같은 제작자가 만든 [**Ferry 앱**](https://ferry.pygmalion.page/?lang=ko)이 있습니다. 맥, 윈도우, 리눅스, 안드로이드에 바로 설치합니다. 이 저장소와는 따로 운영하는 서비스이고, 무료로 시작할 수 있습니다.
+
+| | 이 저장소 | [Ferry 앱](https://ferry.pygmalion.page/download?lang=ko) |
+|---|---|---|
+| 준비 | 직접 빌드 | 설치하고 로그인 |
+| 웹 채팅용 주소 | Cloudflare 터널 | 늘 같은 주소 |
+| 내 컴퓨터에서 | 파일, 명령, Git, 따로 띄운 브라우저 | 데스크톱 앱(맥, 윈도우)과 내 Chrome(맥)까지 |
+| 안드로이드 폰 | 안 됨 | 됨 |
+| 여러 AI가 같이 쓰는 메모리와 스킬 | 없음 | 있음 |
+| 계정 | 필요 없음 | 필요함 |
+| 중간에 거치는 Ferry 서버 | 없음 | Ferry Cloud |
+| 소스 코드 | 공개, MIT | 비공개 |
 
 ## 앱이 할 수 있는 일
 

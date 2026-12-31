@@ -1,8 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-    <img alt="Ferry" src=".github/assets/hero-light.svg" width="100%">
-  </picture>
+  <a href="https://ferry.pygmalion.page/?lang=en">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+      <img alt="Ferry" src=".github/assets/hero-light.svg" width="100%">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -22,6 +24,7 @@
   <a href="#what-an-app-may-do">Safety</a> ·
   <a href="#undo">Undo</a> ·
   <a href="#settings">Settings</a> ·
+  <a href="https://ferry.pygmalion.page/?lang=en">Ferry app</a> ·
   <a href="README.ko.md">한국어</a>
 </p>
 
@@ -111,6 +114,21 @@ The traffic then passes through Cloudflare. The address of `--tunnel` changes at
 
 > [!TIP]
 > [ripgrep](https://github.com/BurntSushi/ripgrep) makes searching faster. The browser tools use the Chrome, Edge or Chromium that is installed. `ferry doctor` shows what Ferry found.
+
+## The Ferry app
+
+Would you rather not build it or keep a tunnel open? The [**Ferry app**](https://ferry.pygmalion.page/?lang=en) comes from the same maker, ready to install on Mac, Windows, Linux and Android. It is a hosted service of its own, and free to start.
+
+| | This repository | [Ferry app](https://ferry.pygmalion.page/download?lang=en) |
+|---|---|---|
+| Setup | build it yourself | install and sign in |
+| Address for chats on the web | a Cloudflare tunnel | one that stays the same |
+| On your computer | files, commands, Git, a separate browser | also desktop apps (Mac, Windows) and your own Chrome (Mac) |
+| Your Android phone | no | yes |
+| Memory and skills for all your AIs | no | yes |
+| Account | none | needed |
+| Ferry server in between | none | Ferry Cloud |
+| Source code | open, MIT | not open |
 
 ## What an app may do
 
